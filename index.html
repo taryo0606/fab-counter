@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0a0504">
+  <title>FaB Calc</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=MedievalSharp&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width: 100%; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body {
+      background: radial-gradient(ellipse at center, #1a0f08 0%, #0a0504 100%);
+      font-family: 'Cinzel', Georgia, serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      color: white;
+    }
+
+    .app {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      align-items: stretch;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .side {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .side.opponent { transform: rotate(180deg); }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .dice {
+      width: min(38vh, 240px);
+      height: min(38vh, 240px);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(140deg, #ffd860 0%, #e8a820 35%, #b87010 70%, #8a4810 100%);
+      box-shadow:
+        inset 0 0 40px rgba(255, 240, 180, 0.4),
+        inset 0 -8px 20px rgba(100, 50, 0, 0.5),
+        0 0 0 3px rgba(255, 200, 80, 0.5),
+        0 12px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .dice-num {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      color: white;
+      line-height: 0.85;
+      font-size: min(28vh, 180px);
+      transform: rotate(-6deg);
+      text-shadow:
+        -3px -3px 0 #6a3808,
+        4px 4px 0 #4a2806,
+        0 8px 16px rgba(0,0,0,0.5);
+    }
+
+    .controls { display: flex; flex-direction: column; gap: 8px; }
+
+    .arrow {
+      width: 130px;
+      height: 52px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2a1810 0%, #1a0f08 100%);
+      border: 2px solid rgba(212, 175, 55, 0.4);
+      color: rgba(212, 175, 55, 0.8);
+      transition: all 0.1s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      font-size: 24px;
+      font-weight: bold;
+      line-height: 1;
+    }
+    .arrow:active {
+      background: linear-gradient(135deg, #4a2818 0%, #2a1810 100%);
+      color: rgba(255, 220, 100, 1);
+      border-color: rgba(255, 220, 100, 0.8);
+      transform: scale(0.95);
+    }
+
+    .token {
+      min-width: 130px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      background: linear-gradient(135deg, #181818 0%, #2a2a2a 50%, #181818 100%);
+      border: 2px solid #3a3a3a;
+      box-shadow:
+        inset 0 2px 4px rgba(255, 255, 255, 0.08),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.6),
+        0 6px 16px rgba(0, 0, 0, 0.5);
+      transition: all 0.2s ease;
+      clip-path: polygon(6% 0, 94% 0, 100% 30%, 96% 70%, 94% 100%, 6% 100%, 0 70%, 4% 30%);
+    }
+    .token:active { transform: scale(0.96); }
+    .token.active {
+      background: linear-gradient(135deg, #2a2a2a 0%, #4a4a4a 50%, #2a2a2a 100%);
+      border-color: #d4af37;
+      animation: pulse-glow 2.5s ease-in-out infinite;
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), inset 0 -2px 4px rgba(0,0,0,0.5), 0 0 20px rgba(93, 208, 255, 0.4), 0 6px 16px rgba(0,0,0,0.6); }
+      50% { box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), inset 0 -2px 4px rgba(0,0,0,0.5), 0 0 40px rgba(93, 208, 255, 0.8), 0 6px 16px rgba(0,0,0,0.6); }
+    }
+
+    .token-label {
+      font-family: 'MedievalSharp', serif;
+      font-size: 16px;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      text-align: center;
+      background: linear-gradient(180deg, #4a5560 0%, #2a3540 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .token.active .token-label {
+      background: linear-gradient(180deg, #5dd0ff 0%, #2a8cc9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 1px 1px rgba(0,0,0,0.7));
+    }
+
+    .fs-btn {
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 20;
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      background: rgba(20, 12, 8, 0.7);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      color: rgba(212, 175, 55, 0.7);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      transition: all 0.15s ease;
+    }
+    .fs-btn:active {
+      background: rgba(40, 24, 16, 0.9);
+      color: rgba(255, 220, 100, 1);
+    }
+    .fs-btn svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <button class="fs-btn" id="fsBtn" aria-label="Toggle fullscreen">
+      <svg id="fsIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+      </svg>
+    </button>
+
+    <!-- Opponent side -->
+    <div class="side opponent">
+      <div class="row">
+        <div class="controls">
+          <div class="token" id="goAgainMirror">
+            <div class="token-label">GO AGAIN</div>
+          </div>
+          <div class="token" id="dominateMirror">
+            <div class="token-label">DOMINATE</div>
+          </div>
+        </div>
+        <div class="dice">
+          <div class="dice-num" id="diceNumMirror">4</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Your side -->
+    <div class="side">
+      <div class="row">
+        <div class="dice">
+          <div class="dice-num" id="diceNum">4</div>
+        </div>
+        <div class="controls">
+          <button class="arrow" id="incBtn">▲</button>
+          <button class="token" id="goAgain">
+            <div class="token-label">GO AGAIN</div>
+          </button>
+          <button class="token" id="dominate">
+            <div class="token-label">DOMINATE</div>
+          </button>
+          <button class="arrow" id="decBtn">▼</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const state = { attack: 4, goAgain: false, dominate: false };
+
+    const $ = (id) => document.getElementById(id);
+    const elements = {
+      diceNum: $('diceNum'),
+      diceNumMirror: $('diceNumMirror'),
+      goAgain: $('goAgain'),
+      goAgainMirror: $('goAgainMirror'),
+      dominate: $('dominate'),
+      dominateMirror: $('dominateMirror'),
+      incBtn: $('incBtn'),
+      decBtn: $('decBtn'),
+      fsBtn: $('fsBtn'),
+      fsIcon: $('fsIcon'),
+    };
+
+    function render() {
+      elements.diceNum.textContent = state.attack;
+      elements.diceNumMirror.textContent = state.attack;
+      elements.goAgain.classList.toggle('active', state.goAgain);
+      elements.goAgainMirror.classList.toggle('active', state.goAgain);
+      elements.dominate.classList.toggle('active', state.dominate);
+      elements.dominateMirror.classList.toggle('active', state.dominate);
+    }
+
+    elements.incBtn.addEventListener('click', () => {
+      state.attack = Math.min(99, state.attack + 1);
+      render();
+    });
+    elements.decBtn.addEventListener('click', () => {
+      state.attack = Math.max(0, state.attack - 1);
+      render();
+    });
+    elements.goAgain.addEventListener('click', () => {
+      state.goAgain = !state.goAgain;
+      render();
+    });
+    elements.dominate.addEventListener('click', () => {
+      state.dominate = !state.dominate;
+      render();
+    });
+
+    // Fullscreen toggle
+    const enterIcon = '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>';
+    const exitIcon = '<path d="M8 3v3a2 2 0 0 1-2 2H3M21 8h-3a2 2 0 0 1-2-2V3M3 16h3a2 2 0 0 1 2 2v3M16 21v-3a2 2 0 0 1 2-2h3"/>';
+
+    elements.fsBtn.addEventListener('click', async () => {
+      try {
+        const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+        if (!isFs) {
+          const el = document.documentElement;
+          if (el.requestFullscreen) await el.requestFullscreen();
+          else if (el.webkitRequestFullscreen) await el.webkitRequestFullscreen();
+        } else {
+          if (document.exitFullscreen) await document.exitFullscreen();
+          else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+        }
+      } catch (e) {
+        console.warn('Fullscreen not supported on this browser', e);
+        alert('このブラウザは全画面表示に対応してないみたい。ホーム画面に追加して使うのがおすすめ。');
+      }
+    });
+
+    function updateFsIcon() {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      elements.fsIcon.innerHTML = isFs ? exitIcon : enterIcon;
+    }
+    document.addEventListener('fullscreenchange', updateFsIcon);
+    document.addEventListener('webkitfullscreenchange', updateFsIcon);
+
+    // Prevent double-tap zoom on iOS
+    let lastTap = 0;
+    document.addEventListener('touchend', (e) => {
+      const now = Date.now();
+      if (now - lastTap < 300) e.preventDefault();
+      lastTap = now;
+    }, { passive: false });
+
+    render();
+  </script>
+</body>
+</html>
